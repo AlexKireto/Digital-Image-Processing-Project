@@ -1,0 +1,48 @@
+
+Processing images\bmp_16.bmp
+Comparison:
+C++ num objects: 1, Python: 0 - Mismatch
+C++ time: 69 ms, Python: 0 ms
+C++ threshold: 76, Python: 0.0 - Mismatch
+
+Processing images\bmp_24.bmp
+Comparison:
+C++ num objects: 1, Python: 1 - Match
+C++ time: 64 ms, Python: 10 ms
+C++ threshold: 76, Python: 76.0 - Match
+
+Processing images\bmp_4.bmp
+Comparison:
+C++ num objects: 1, Python: 1 - Match
+C++ time: 102 ms, Python: 12 ms
+C++ threshold: 76, Python: 76.0 - Match
+
+Processing images\bmp_8.bmp
+Comparison:
+C++ num objects: 1, Python: 1 - Match
+C++ time: 73 ms, Python: 12 ms
+C++ threshold: 76, Python: 76.0 - Match
+
+Processing images\meteo_16.bmp
+Comparison:
+C++ num objects: 172, Python: 214 - Mismatch
+C++ time: 3745 ms, Python: 38 ms
+C++ threshold: 204, Python: 204.0 - Match
+
+Processing images\meteo_24.bmp
+Comparison:
+C++ num objects: 236, Python: 218 - Mismatch
+C++ time: 3844 ms, Python: 35 ms
+C++ threshold: 208, Python: 208.0 - Match
+
+Processing images\meteo_4.bmp
+Comparison:
+C++ num objects: 10, Python: 9 - Mismatch
+C++ time: 2822 ms, Python: 29 ms
+C++ threshold: 207, Python: 207.0 - Match
+
+Processing images\meteo_8.bmp
+Comparison:
+C++ num objects: 269, Python: 266 - Mismatch
+C++ time: 3289 ms, Python: 36 ms
+C++ threshold: 208, Python: 208.0 - Match

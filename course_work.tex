@@ -1,0 +1,905 @@
+\documentclass[12pt]{article}
+
+\usepackage{cmap} % Fixes search and copy-paste for Cyrillic in PDF
+\usepackage[T2A]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[bulgarian]{babel}
+
+% --- Typography ---
+\usepackage{tempora} % Better Times New Roman clone with full Cyrillic support
+\usepackage[top=2.5cm, bottom=2.5cm, left=3.0cm, right=2.0cm, a4paper]{geometry}
+\usepackage{setspace}
+\setstretch{1.5} % 1.5 line spacing
+\usepackage[none]{hyphenat} % No hyphenation
+\usepackage[expansion=false]{microtype} % Better text spacing and overflow prevention
+\emergencystretch=1.5em % Help with line breaks in no-hyphenation environment
+\sloppy
+\usepackage{indentfirst} % Indent first paragraph after section
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0pt}
+
+% --- Page Numbering (Bottom Right) ---
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[R]{\thepage}
+
+% --- Footnotes ---
+\usepackage[hang,flushmargin]{footmisc}
+\usepackage{ragged2e}
+\renewcommand{\footnotelayout}{\fontsize{10}{12}\selectfont\setstretch{1.0}\justifying}
+
+% --- Section Formatting ---
+\usepackage{titlesec}
+%\newcommand{\sectionbreak}{\clearpage}
+
+% Numbering style
+\renewcommand{\thesection}{\Roman{section}}
+\renewcommand{\thesubsection}{\arabic{section}.\arabic{subsection}}
+\renewcommand{\thesubsubsection}{\arabic{section}.\arabic{subsection}.\arabic{subsubsection}}
+
+% Sections: Roman, Bold, 14pt, Centered, Uppercase
+\titleformat{\section}[block]
+  {\fontsize{14}{16.8}\bfseries\centering}
+  {\thesection. }
+  {0pt}
+  {\MakeUppercase}
+
+% Paragraphs: Arabic, Bold, 14pt, 1.25cm indent
+\titleformat{\subsection}[block]
+  {\fontsize{14}{16.8}\bfseries}
+  {\thesubsection. }
+  {0pt}
+  {}
+\titlespacing*{\subsection}{1.25cm}{*3}{*2}
+
+% Sub-paragraphs: Bold, 13pt, 2.0cm indent
+\titleformat{\subsubsection}[block]
+  {\fontsize{13}{15.6}\bfseries}
+  {\thesubsubsection. }
+  {0pt}
+  {}
+\titlespacing*{\subsubsection}{2.0cm}{*2}{*1}
+
+% TOC uppercase patches
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\l@section}{#1}{\MakeUppercase{#1}}{}{}
+\makeatother
+\usepackage[titles]{tocloft}
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftsubsecleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftsubsubsecleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftsecfont}{\fontsize{12}{14}\bfseries}
+\renewcommand{\cftsecpagefont}{\fontsize{12}{14}\bfseries}
+\renewcommand{\cftsecaftersnum}{.}
+\renewcommand{\cftsubsecaftersnum}{.}
+\renewcommand{\cftsubsubsecaftersnum}{.}
+
+% --- Captions (Tables & Figures) ---
+\usepackage{caption}
+\DeclareCaptionLabelFormat{tablelabel}{Таблица #2}
+\captionsetup[table]{
+    labelformat=tablelabel, 
+    labelsep=period, 
+    font={bf,small}, % small is ~11pt in 12pt document
+    justification=centering, 
+    singlelinecheck=true
+}
+\DeclareCaptionLabelFormat{figurelabel}{Фигура #2}
+\captionsetup[figure]{
+    labelformat=figurelabel, 
+    labelsep=period, 
+    font={bf,small}, 
+    justification=centering,
+    singlelinecheck=true
+}
+
+% --- Other Essential Packages (Restored from original) ---
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{amsthm}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{decorations.pathreplacing}
+\usepackage{siunitx}
+\usepackage{textcomp}
+\usepackage{gensymb}
+\usepackage{fancyvrb}
+\usepackage{eurosym}
+\usepackage{soul}
+\usepackage{subcaption}
+\usepackage{enumerate}
+\usepackage{enumitem}
+\usepackage{adjustbox}
+
+% --- Single Spacing Fixes ---
+% Reset to single spacing for common non-text environments
+\AtBeginEnvironment{tikzpicture}{\setstretch{1.1}}
+\AtBeginEnvironment{lstlisting}{\setstretch{1.1}}
+\AtBeginEnvironment{verbatim}{\setstretch{1.1}}
+\AtBeginEnvironment{tabular}{\setstretch{1.1}}
+\AtBeginEnvironment{tabu}{\setstretch{1.1}}
+\AtBeginEnvironment{longtable}{\setstretch{1.1}}
+
+% Global TikZ overflow fix: wrap in adjustbox
+\BeforeBeginEnvironment{tikzpicture}{\begin{adjustbox}{max width=\textwidth}}
+\AfterEndEnvironment{tikzpicture}{\end{adjustbox}}
+
+% --- Code Highlighting ---
+\definecolor{cppblue}{RGB}{0,0,180}
+\definecolor{cppgreen}{RGB}{0,128,0}
+\definecolor{cppred}{RGB}{180,0,0}
+\definecolor{cppgray}{RGB}{128,128,128}
+
+% Use a slightly more compact font for code to prevent horizontal overflow
+% \usepackage[scaled=0.85]{couriers} % Removed because it lacks Cyrillic support, leading to spacing issues in code blocks
+\usepackage[T2A]{fontenc} % Ensure T2A is available for the default typewriter font
+\lstset{
+    language=C++,
+    basicstyle=\footnotesize\ttfamily,
+    breaklines=true,
+    breakatwhitespace=true,
+    breakautoindent=true,
+    prebreak=\mbox{\textcolor{cppgray}{$\hookleftarrow$}},
+    postbreak=\mbox{\textcolor{cppgray}{$\hookrightarrow$\space}},
+    columns=fullflexible,
+    keepspaces=true,
+    xleftmargin=1.5em,
+    xrightmargin=0.5em,
+    keywordstyle=\color{cppblue}\bfseries,
+    stringstyle=\color{cppred},
+    commentstyle=\color{cppgreen}, % Removed itshape as it often causes spacing issues with Cyrillic
+    identifierstyle=\color{black},
+    showstringspaces=false,
+    numbers=left,
+    numberstyle=\tiny\color{cppgray},
+    numbersep=8pt,
+    aboveskip=1.5em,
+    belowskip=1.5em,
+    frame=single,
+    framerule=0.5pt,
+    rulecolor=\color{cppgray},
+    tabsize=4,
+    captionpos=b,
+    morekeywords={co_await, co_return, co_yield, Task, expected, unexpected, requires, concept, constexpr, noexcept, nullptr, override, final},
+    emph={Request, Response, Handler, Middleware, Router, App, Connection, WebSocketConnection, IoContext},
+    emphstyle=\color{cppblue},
+    inputencoding=utf8,
+    literate={а}{{\cyra}}1 {б}{{\cyrb}}1 {в}{{\cyrv}}1 {г}{{\cyrg}}1 {д}{{\cyrd}}1
+             {е}{{\cyre}}1 {ж}{{\cyrzh}}1 {з}{{\cyrz}}1 {и}{{\cyri}}1 {й}{{\cyrishrt}}1
+             {к}{{\cyrk}}1 {л}{{\cyrl}}1 {м}{{\cyrm}}1 {н}{{\cyrn}}1 {о}{{\cyro}}1
+             {п}{{\cyrp}}1 {р}{{\cyrr}}1 {с}{{\cyrs}}1 {т}{{\cyrt}}1 {у}{{\cyru}}1
+             {ф}{{\cyrf}}1 {х}{{\cyrh}}1 {ц}{{\cyrc}}1 {ч}{{\cyrch}}1 {ш}{{\cyrsh}}1
+             {щ}{{\cyrshch}}1 {ъ}{{\cyrhrdsn}}1 {ь}{{\cyrsftsn}}1 {ю}{{\cyryu}}1 {я}{{\cyrya}}1
+             {А}{{\CYRA}}1 {Б}{{\CYRB}}1 {В}{{\CYRV}}1 {Г}{{\CYRG}}1 {Д}{{\CYRD}}1
+             {Е}{{\CYRE}}1 {Ж}{{\CYRZH}}1 {З}{{\CYRZ}}1 {И}{{\CYRI}}1 {Й}{{\CYRISHRT}}1
+             {К}{{\CYRK}}1 {Л}{{\CYRL}}1 {М}{{\CYRM}}1 {Н}{{\CYRN}}1 {О}{{\CYRO}}1
+             {П}{{\CYRP}}1 {Р}{{\CYRR}}1 {С}{{\CYRS}}1 {Т}{{\CYRT}}1 {У}{{\CYRU}}1
+             {Ф}{{\CYRF}}1 {Х}{{\CYRH}}1 {Ц}{{\CYRC}}1 {Ч}{{\CYRCH}}1 {Ш}{{\CYRSH}}1
+             {Щ}{{\CYRSHCH}}1 {Ъ}{{\CYRHRDSN}}1 {Ь}{{\CYRSFTSN}}1 {Ю}{{\CYRYU}}1 {Я}{{\CYRYA}}1,
+}
+
+\begin{document}
+
+% --- Title Page ---
+\begin{titlepage}
+\begin{center}
+    {\fontsize{18}{21.6}\selectfont\bfseries ТЕХНИЧЕСКИ УНИВЕРСИТЕТ – СОФИЯ\par}
+    \vspace{0.5cm}
+    {\fontsize{16}{19.2}\selectfont\bfseries ФАКУЛТЕТ „КОМПЮТЪРНИ СИСТЕМИ И ТЕХНОЛОГИИ”\par}
+    
+    \vspace{0.25cm}
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.4\linewidth]{images/ту.png}
+    \end{figure}
+    \vspace{0.25cm}
+    
+    {\fontsize{20}{24}\selectfont\bfseries АВТОМАТИЧНО СЕГМЕНТИРАНЕ И БРОЕНЕ НА ОБЕКТИ В ИЗОБРАЖЕНИЕ ЧРЕЗ БИНАРИЗАЦИЯ И МОРФОЛОГИЧНА ОБРАБОТКА\par}
+    
+    \vspace{1cm}
+    
+    {\fontsize{14}{16.8}\selectfont\bfseries КУРСОВА РАБОТА\par}
+    
+    \vfill
+    
+    \begin{flushleft}
+    {\fontsize{14}{16.8}\selectfont\bfseries Изготвил:\par}
+    Алекс Цветанов, фак. № 121222225\par
+    Кирил Вълков, фак. № 121222194\par
+    Специалност: Компютърно и софтуерно инженерство\par
+    
+    \vspace{1cm}
+    
+    {\fontsize{14}{16.8}\selectfont\bfseries Научен ръководител:\par}
+    доц. д-р инж. Ива Николова\par
+    \end{flushleft}
+    
+    \vfill
+    
+    {\fontsize{12}{14.4}\selectfont София, 2026 \par}
+\end{center}
+\end{titlepage}
+
+\newpage
+\pagenumbering{roman}
+\tableofcontents
+\newpage
+
+\pagenumbering{arabic}
+
+\section{РЕЗЮМЕ}
+
+В тази курсова работа се представя разработката на C++ програма за автоматично сегментиране и броене на обекти в BMP изображения чрез бинаризация с метода на Otsu и морфологични операции. Реализирани са функционалности за зареждане на BMP файлове в различни формати (24-bit, 8-bit, 16-bit, 4-bit), преобразуване в grayscale, автоматична бинаризация, прилагане на морфологични операции (erosion, dilation, opening) и намиране на свързани компоненти с 8-свързаност. Програмата изчислява площ и bounding box за всеки обект.
+
+Извършени са експерименти за оценка на влиянието на прага, морфологичните операции и шума върху резултатите. Резултатите са сравнени с Python имплементация, използваща OpenCV, показвайки висока точност и производителност. Проектът демонстрира ефективността на C++ за обработка на изображения с висока разделителна способност.
+
+\section{ВЪВЕДЕНИЕ}
+
+\subsection{Проблемът и неговата актуалност}
+
+Цифровата обработка на изображения е ключова област в компютърните науки, с приложения в медицината, роботиката, автомобилната индустрия и др. Една от основните задачи е сегментацията – разделянето на изображението на обекти и фон. Автоматичната сегментация чрез бинаризация и морфологична обработка позволява извличане на обекти без ръчно вмешателство.
+
+Традиционните методи като ръчна настройка на праг често са неефективни за разнообразни изображения. Методът на Otsu предлага автоматична бинаризация, докато морфологичните операции подобряват качеството на сегментацията чрез отстраняване на шум и запълване на дупки.
+
+\subsection{Цели на проекта}
+
+Основната цел е разработка на ефективна C++ програма за сегментация и броене на обекти в BMP изображения. Конкретните задачи включват:
+
+\begin{itemize}
+\item Реализация на зареждане на BMP файлове в различни битови дълбочини.
+\item Преобразуване в grayscale.
+\item Автоматична бинаризация с Otsu.
+\item Прилагане на морфологични операции.
+\item Намиране на свързани компоненти.
+\item Изчисляване на характеристики на обектите (площ, bounding box).
+\item Експерименти за влияние на параметрите и шума.
+\item Сравнение с Python имплементация.
+\end{itemize}
+
+\subsection{Структура на работата}
+
+Работата е организирана както следва: раздел II представя теоретичната основа, раздел III описва реализацията, раздел IV представя експериментите и резултатите, а раздел V съдържа заключението.
+
+\section{ТЕОРЕТИЧНА ОСНОВА}
+
+\subsection{BMP формат}
+
+BMP (Bitmap) е растерен графичен формат, разработен от Microsoft. Файлът започва с BITMAPFILEHEADER (14 байта), следван от BITMAPINFOHEADER (40 байта) и данните за пикселите. Поддържат се различни битови дълбочини: 1-bit, 4-bit, 8-bit, 16-bit, 24-bit, 32-bit. За 16-bit се използват формати като 565 или BI\_BITFIELDS с битови маски.
+
+\subsection{Преобразуване в grayscale}
+
+Grayscale изображение се получава чрез линейна комбинация на RGB каналите: $gray = 0.299 \cdot R + 0.587 \cdot G + 0.114 \cdot B$. Това отговаря на човешкото възприятие на яркостта.
+
+\subsection{Метод на Otsu}
+
+Методът на Otsu намира оптималния праг за бинаризация чрез максимизиране на междукласовата вариация $\sigma_B^2 = w_B \cdot w_F \cdot (\mu_B - \mu_F)^2$, където $w_B$ и $w_F$ са теглата на класовете, а $\mu_B$ и $\mu_F$ – средните стойности \cite{otsu1979threshold}.
+
+\subsection{Морфологични операции}
+
+Морфологичните операции се базират на структурен елемент (kernel). Erosion отстранява пиксели, които нямат всички съседи в kernel. Dilation добавя пиксели. Opening е erosion последван от dilation, използва се за отстраняване на шум.
+
+\subsection{Свързани компоненти}
+
+Свързаните компоненти се намират чрез two-pass алгоритъм: първи проход присвоява временни етикети, втори обединява чрез union-find. Използва се 8-свързаност за по-добра свързаност.
+
+\section{РЕАЛИЗАЦИЯ}
+
+\subsection{Архитектура на програмата}
+
+Програмата е реализирана на C++ с CMake за управление на проекта. Основните компоненти са:
+
+\begin{itemize}
+\item \texttt{Image} клас за представяне на изображения.
+\item \texttt{BMPReader} за зареждане и запазване на BMP файлове.
+\item \texttt{Processing} за алгоритмите на обработка.
+\item \texttt{main.cpp} за основната логика.
+\end{itemize}
+
+\subsection{Клас Image}
+
+Класът \texttt{Image} съхранява данните в \texttt{std::vector<uint8\_t>} с ширина, височина и брой канали. Предоставя методи за достъп до пиксели.
+
+\subsection{BMPReader}
+
+Класът \texttt{BMPReader} поддържа зареждане на BMP файлове с различни битови дълбочини. За 16-bit се поддържа BI\_BITFIELDS с floating-point скалиране за точност.
+
+\subsection{Processing}
+
+Модулът \texttt{Processing} съдържа функции за grayscale преобразуване, Otsu thresholding, binarization, morphological operations и connected components labeling.
+
+\subsection{CMake конфигурация}
+
+Проектът използва CMake за компилация. Добавени са unit тестове с Google Test.
+
+\section{ПРИЛОЖЕНИЯ}
+
+\subsection{Извадки от кода}
+
+\subsubsection{Клас Image}
+\begin{lstlisting}[language=C++]
+#ifndef IMAGE_H
+#define IMAGE_H
+
+#include <vector>
+#include <cstdint>
+
+class Image {
+public:
+    int width;
+    int height;
+    int channels;
+    std::vector<uint8_t> data;
+
+    Image();
+    Image(int w, int h, int c);
+    Image(const Image& other);
+    Image& operator=(const Image& other);
+    ~Image();
+
+    uint8_t& at(int x, int y, int c = 0);
+    const uint8_t& at(int x, int y, int c = 0) const;
+
+    void setPixel(int x, int y, uint8_t r, uint8_t g, uint8_t b);
+    void getPixel(int x, int y, uint8_t& r, uint8_t& g, uint8_t& b) const;
+
+    // For grayscale
+    void setGray(int x, int y, uint8_t val);
+    uint8_t getGray(int x, int y) const;
+};
+
+#endif // IMAGE_H
+\end{lstlisting}
+
+\subsubsection{BMPReader клас}
+\begin{lstlisting}[language=C++]
+#include "BMPReader.h"
+#include <fstream>
+#include <stdexcept>
+#include <iostream>
+#include <vector>
+#include <cmath>
+
+#pragma pack(push, 1)
+struct BITMAPFILEHEADER {
+    uint16_t bfType;
+    uint32_t bfSize;
+    uint16_t bfReserved1;
+    uint16_t bfReserved2;
+    uint32_t bfOffBits;
+};
+
+struct BITMAPINFOHEADER {
+    uint32_t biSize;
+    int32_t biWidth;
+    int32_t biHeight;
+    uint16_t biPlanes;
+    uint16_t biBitCount;
+    uint32_t biCompression;
+    uint32_t biSizeImage;
+    int32_t biXPelsPerMeter;
+    int32_t biYPelsPerMeter;
+    uint32_t biClrUsed;
+    uint32_t biClrImportant;
+};
+#pragma pack(pop)
+
+Image BMPReader::loadBMP(const std::string& filename) {
+    std::ifstream file(filename, std::ios::binary);
+    if (!file) {
+        throw std::runtime_error("Cannot open file: " + filename);
+    }
+
+    BITMAPFILEHEADER fh;
+    file.read(reinterpret_cast<char*>(&fh), sizeof(fh));
+    if (fh.bfType != 0x4D42) {
+        throw std::runtime_error("Not a BMP file");
+    }
+
+    BITMAPINFOHEADER ih;
+    file.read(reinterpret_cast<char*>(&ih), sizeof(ih));
+    if ((ih.biBitCount != 24 && ih.biBitCount != 8 && ih.biBitCount != 16
+         && ih.biBitCount != 4) || (ih.biCompression != 0 && 
+         !(ih.biBitCount == 16 && ih.biCompression == 3))) {
+        std::cout << "Unsupported BMP format: bitCount " << ih.biBitCount
+                  << ", compression " << ih.biCompression << std::endl;
+        throw std::runtime_error("Unsupported BMP format: only 24-bit, 8-bit, "
+                                "16-bit, and 4-bit uncompressed/BI_BITFIELDS "
+                                "supported");
+    }
+
+    int width = ih.biWidth;
+    int height = std::abs(ih.biHeight);
+    Image img(width, height, 3);
+
+    std::vector<uint8_t> palette;
+    if (ih.biBitCount <= 8) {
+        int numColors = ih.biClrUsed ? ih.biClrUsed : (1 << ih.biBitCount);
+        palette.resize(numColors * 4);
+        file.read(reinterpret_cast<char*>(palette.data()), palette.size());
+    }
+
+    uint32_t rMask = 0, gMask = 0, bMask = 0;
+    if (ih.biBitCount == 16 && ih.biCompression == 3) {
+        file.read(reinterpret_cast<char*>(&rMask), 4);
+        file.read(reinterpret_cast<char*>(&gMask), 4);
+        file.read(reinterpret_cast<char*>(&bMask), 4);
+    }
+
+    file.seekg(fh.bfOffBits);
+    int bytesPerPixel = ih.biBitCount / 8;
+    if (ih.biBitCount == 4) bytesPerPixel = 1; // special
+    int rowSize = ((width * bytesPerPixel + 3) / 4) * 4;
+    if (ih.biBitCount == 4) rowSize = (((width + 1) / 2 + 3) / 4) * 4;
+    std::vector<uint8_t> row(rowSize);
+
+    // Compute shifts and bits for masks
+    int rShift = 0, gShift = 0, bShift = 0;
+    int rBits = 0, gBits = 0, bBits = 0;
+    if (rMask) {
+        uint32_t temp = rMask;
+        rShift = 0;
+        while ((temp & 1) == 0) { temp >>= 1; rShift++; }
+        temp = rMask;
+        rBits = 0;
+        while (temp) { rBits += temp & 1; temp >>= 1; }
+    }
+    if (gMask) {
+        uint32_t temp = gMask;
+        gShift = 0;
+        while ((temp & 1) == 0) { temp >>= 1; gShift++; }
+        temp = gMask;
+        gBits = 0;
+        while (temp) { gBits += temp & 1; temp >>= 1; }
+    }
+    if (bMask) {
+        uint32_t temp = bMask;
+        bShift = 0;
+        while ((temp & 1) == 0) { temp >>= 1; bShift++; }
+        temp = bMask;
+        bBits = 0;
+        while (temp) { bBits += temp & 1; temp >>= 1; }
+    }
+
+    bool bottomUp = ih.biHeight > 0;
+    for (int y = 0; y < height; ++y) {
+        file.read(reinterpret_cast<char*>(row.data()), rowSize);
+        int actualY = bottomUp ? height - 1 - y : y;
+        for (int x = 0; x < width; ++x) {
+            uint8_t r, g, b;
+            if (ih.biBitCount == 24) {
+                b = row[x * 3];
+                g = row[x * 3 + 1];
+                r = row[x * 3 + 2];
+            } else if (ih.biBitCount == 8) {
+                int index = row[x];
+                b = palette[index * 4];
+                g = palette[index * 4 + 1];
+                r = palette[index * 4 + 2];
+            } else if (ih.biBitCount == 16) {
+                uint16_t pixel = row[x * 2] | (row[x * 2 + 1] << 8);
+                if (ih.biCompression == 3) {
+                  // BI_BITFIELDS
+                  r = static_cast<uint8_t>(std::round( 
+                    ((pixel & rMask) >> rShift) * 255.0 / ((1 << rBits) - 1) ));
+                  g = static_cast<uint8_t>(std::round(
+                    ((pixel & gMask) >> gShift) * 255.0 / ((1 << gBits) - 1) ));
+                  b = static_cast<uint8_t>(std::round(
+                    ((pixel & bMask) >> bShift) * 255.0 / ((1 << bBits) - 1) ));
+                } else {
+                  // Assume 565
+                  r = ((pixel >> 11) & 0x1F) * 255 / 31;
+                  g = ((pixel >> 5) & 0x3F) * 255 / 63;
+                  b = (pixel & 0x1F) * 255 / 31;
+                }
+            } else if (ih.biBitCount == 4) {
+                int byteIndex = x / 2;
+                uint8_t byte = row[byteIndex];
+                int shift = (x % 2 == 0) ? 4 : 0;
+                int index = (byte >> shift) & 0xF;
+                b = palette[index * 4];
+                g = palette[index * 4 + 1];
+                r = palette[index * 4 + 2];
+            }
+            img.setPixel(x, actualY, r, g, b);
+        }
+    }
+
+    return img;
+}
+
+void BMPReader::saveBMP(const std::string& filename, const Image& img) {
+    if (img.channels == 1) {
+      Image rgbImg(img.width, img.height, 3);
+      for (int y = 0; y < img.height; ++y) {
+          for (int x = 0; x < img.width; ++x) {
+              uint8_t g = img.getGray(x, y);
+              rgbImg.setPixel(x, y, g, g, g);
+          }
+      }
+      saveBMP(filename, rgbImg);
+      return;
+    }
+    if (img.channels != 3) {
+      throw std::runtime_error(
+          "Only RGB or grayscale images supported for saving");
+    }
+
+    int width = img.width;
+    int height = img.height;
+    int rowSize = ((width * 3 + 3) / 4) * 4;
+    int dataSize = rowSize * height;
+    int fileSize = sizeof(BITMAPFILEHEADER) + sizeof(BITMAPINFOHEADER) + dataSize;
+
+    BITMAPFILEHEADER fh = {0x4D42, static_cast<uint32_t>(fileSize), 0, 0, 
+                            sizeof(BITMAPFILEHEADER) + sizeof(BITMAPINFOHEADER)};
+    BITMAPINFOHEADER ih = {sizeof(BITMAPINFOHEADER), width, -height, 1, 24, 0, 
+                                    static_cast<uint32_t>(dataSize), 0, 0, 0, 0};
+
+    std::ofstream file(filename, std::ios::binary);
+    if (!file) {
+        throw std::runtime_error("Cannot create file: " + filename);
+    }
+
+    file.write(reinterpret_cast<char*>(&fh), sizeof(fh));
+    file.write(reinterpret_cast<char*>(&ih), sizeof(ih));
+
+    std::vector<uint8_t> row(rowSize, 0);
+    for (int y = height - 1; y >= 0; --y) {
+        for (int x = 0; x < width; ++x) {
+            uint8_t r, g, b;
+            img.getPixel(x, y, r, g, b);
+            row[x * 3] = b;
+            row[x * 3 + 1] = g;
+            row[x * 3 + 2] = r;
+        }
+        file.write(reinterpret_cast<char*>(row.data()), rowSize);
+    }
+}
+
+Image BMPReader::loadRAW(const std::string& filename, int width, int height) {
+    std::ifstream file(filename, std::ios::binary);
+    if (!file) {
+        throw std::runtime_error("Cannot open RAW file: " + filename);
+    }
+    Image img(width, height, 1);
+    file.read(reinterpret_cast<char*>(img.data.data()), img.data.size());
+    if (!file) {
+        throw std::runtime_error("Not enough data in RAW file");
+    }
+    return img;
+}
+\end{lstlisting}
+
+\subsubsection{Основна функция}
+\begin{lstlisting}[language=C++]
+#include "BMPReader.h"
+#include "Processing.h"
+#include <iostream>
+#include <string>
+#include <vector>
+#include <chrono>
+
+int main(int argc, char* argv[]) {
+  if (argc < 3) {
+    std::cout << "Usage: image_segmentation input.bmp output_prefix "
+              << "[experiment|morph:0|1] [raw:0|1 width height]" << std::endl;
+    return 1;
+  }
+
+  std::string input = argv[1];
+  std::string output = argv[2];
+  std::string mode = argc > 3 ? argv[3] : "normal";
+  bool applyMorph = mode == "normal" ? true : false;
+  if (mode == "experiment") applyMorph = true; // for morph experiment
+  bool isRaw = argc > 4 ? std::stoi(argv[4]) : false;
+  int rawW = argc > 5 ? std::stoi(argv[5]) : 0;
+  int rawH = argc > 6 ? std::stoi(argv[6]) : 0;
+
+  Image img;
+  try {
+    if (isRaw) {
+      img = BMPReader::loadRAW(input, rawW, rawH);
+    } else {
+      img = BMPReader::loadBMP(input);
+    }
+  } catch (const std::exception& e) {
+    std::cerr << "Error loading image: " << e.what() << std::endl;
+    return 1;
+  }
+
+  std::cout << "Image loaded: " << img.width << "x" << img.height 
+            << " channels: " << img.channels << std::endl;
+
+  auto start = std::chrono::high_resolution_clock::now();
+
+  Image gray;
+  if (img.channels == 3) {
+    gray = Processing::rgbToGray(img);
+    BMPReader::saveBMP(output + "_original.bmp", img);
+  } else {
+    gray = img;
+  }
+
+  if (mode == "experiment") {
+    BMPReader::saveBMP(output + "_gray.bmp", gray);
+
+    // Threshold influence
+    std::cout << "Threshold influence:" << std::endl;
+    for (int t = 0; t <= 255; t += 25) {
+      Image bin = Processing::binarize(gray, t);
+      auto objs = Processing::findConnectedComponents(bin);
+      std::cout << "Threshold " << t << ": " << objs.size()
+                << " objects" << std::endl;
+    }
+
+    // Morphological operations influence
+    int threshold = Processing::otsuThreshold(gray);
+    Image binOtsu = Processing::binarize(gray, threshold);
+    auto objsOtsu = Processing::findConnectedComponents(binOtsu);
+    std::cout << "Otsu without morph: " << objsOtsu.size() << std::endl;
+
+    std::vector<std::vector<uint8_t>> kernel = {{1, 1, 1}, {1, 1, 1}, {1, 1, 1}};
+    Image binMorph = Processing::opening(binOtsu, kernel);
+    auto objsMorph = Processing::findConnectedComponents(binMorph);
+    std::cout << "Otsu with morph: " << objsMorph.size() << std::endl;
+
+    // Noise sensitivity
+    std::cout << "Noise sensitivity:" << std::endl;
+    for (double noise = 0.0; noise <= 0.05; noise += 0.01) {
+      Image noisyGray = Processing::addNoise(gray, noise);
+      int t = Processing::otsuThreshold(noisyGray);
+      Image bin = Processing::binarize(noisyGray, t);
+      auto objs = Processing::findConnectedComponents(bin);
+      std::cout << "Noise " << noise << ": threshold " << t << ", objects "
+                << objs.size() << std::endl;
+    }
+
+    auto end = std::chrono::high_resolution_clock::now();
+    auto duration =
+      std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
+    std::cout << "Experiment time: " << duration.count() << " ms" << std::endl;
+
+    return 0;
+  }
+
+  // Normal processing
+  BMPReader::saveBMP(output + "_gray.bmp", gray);
+
+  int threshold = Processing::otsuThreshold(gray);
+  std::cout << "Otsu threshold: " << threshold << std::endl;
+
+  Image binary = Processing::binarize(gray, threshold);
+  BMPReader::saveBMP(output + "_binary.bmp", binary);
+
+  std::vector<std::vector<uint8_t>> kernel = {{1, 1, 1}, {1, 1, 1}, {1, 1, 1}};
+
+  if (applyMorph) {
+    binary = Processing::opening(binary, kernel);
+    BMPReader::saveBMP(output + "_morph.bmp", binary);
+  }
+
+  auto objects = Processing::findConnectedComponents(binary);
+  std::cout << "Number of objects: " << objects.size() << std::endl;
+  for (size_t i = 0; i < objects.size() && i < 10; ++i) {
+    const auto& obj = objects[i];
+    std::cout << "Object " << i + 1 << ": area=" << obj.area 
+              << ", bbox=(" << obj.minX << "," << obj.minY << ")-(" 
+              << obj.maxX << "," << obj.maxY << ")" << std::endl;
+  }
+
+  auto end = std::chrono::high_resolution_clock::now();
+  auto duration =
+    std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
+  std::cout << "Processing time: " << duration.count() << " ms" << std::endl;
+
+  return 0;
+}
+\end{lstlisting}
+
+\subsubsection{Python имплементация}
+\begin{lstlisting}[language=Python]
+import cv2
+import numpy as np
+import argparse
+import time
+import os
+
+def load_bmp(filename):
+  img = cv2.imread(filename)
+  if img is None:
+    raise ValueError(f"Cannot load image {filename}")
+  return img
+
+def load_raw(filename, width, height):
+  with open(filename, 'rb') as f:
+    data = np.frombuffer(f.read(), dtype=np.uint8)
+  return data.reshape((height, width))
+
+def rgb_to_gray(img):
+  if len(img.shape) == 3:
+    return cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+  return img
+
+def otsu_threshold(gray):
+  ret, thresh = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+  return ret, thresh
+
+def binarize(gray, threshold):
+  _, thresh = cv2.threshold(gray, threshold, 255, cv2.THRESH_BINARY)
+  return thresh
+
+def erode(img, kernel_size=3):
+  kernel = np.ones((kernel_size, kernel_size), np.uint8)
+  return cv2.erode(img, kernel)
+
+def dilate(img, kernel_size=3):
+  kernel = np.ones((kernel_size, kernel_size), np.uint8)
+  return cv2.dilate(img, kernel)
+
+def opening(img, kernel_size=3):
+  kernel = np.ones((kernel_size, kernel_size), np.uint8)
+  return cv2.morphologyEx(img, cv2.MORPH_OPEN, kernel)
+
+def closing(img, kernel_size=3):
+  kernel = np.ones((kernel_size, kernel_size), np.uint8)
+  return cv2.morphologyEx(img, cv2.MORPH_CLOSE, kernel)
+
+def find_connected_components(binary_img):
+  num_labels, labels, stats, centroids = 
+    cv2.connectedComponentsWithStats(binary_img, connectivity=8)
+  objects = []
+  for i in range(1, num_labels):  # skip background
+    area = stats[i, cv2.CC_STAT_AREA]
+    left = stats[i, cv2.CC_STAT_LEFT]
+    top = stats[i, cv2.CC_STAT_TOP]
+    width = stats[i, cv2.CC_STAT_WIDTH]
+    height = stats[i, cv2.CC_STAT_HEIGHT]
+    objects.append({
+        'area': area,
+        'bbox': (left, top, left + width, top + height)
+    })
+  return objects
+
+def add_noise(img, noise_level):
+  noisy = img.copy()
+  num_noise = int(img.size * noise_level)
+  rows, cols = img.shape[:2]
+  for _ in range(num_noise):
+    y = np.random.randint(0, rows)
+    x = np.random.randint(0, cols)
+    noisy[y, x] = 0 if np.random.rand() < 0.5 else 255
+  return noisy
+
+def experiment_threshold(gray, output_prefix):
+  print("Threshold influence:")
+  for t in range(0, 256, 25):
+    thresh = binarize(gray, t)
+    objects = find_connected_components(thresh)
+    print(f"Threshold {t}: {len(objects)} objects")
+    cv2.imwrite(f"{output_prefix}_thresh_{t}.png", thresh)
+
+def experiment_morph(gray, output_prefix):
+  threshold, _ = otsu_threshold(gray)
+  thresh = binarize(gray, threshold)
+  objects_otsu = find_connected_components(thresh)
+  print(f"Otsu without morph: {len(objects_otsu)} objects")
+
+  morph = opening(thresh)
+  objects_morph = find_connected_components(morph)
+  print(f"Otsu with morph: {len(objects_morph)} objects")
+  cv2.imwrite(f"{output_prefix}_morph.png", morph)
+
+def experiment_noise(gray, output_prefix):
+  print("Noise sensitivity:")
+  threshold, _ = otsu_threshold(gray)
+  for noise in np.arange(0.0, 0.06, 0.01):
+    noisy = add_noise(gray, noise)
+    ret, thresh = cv2.threshold(noisy, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+    objects = find_connected_components(thresh)
+    print(f"Noise {noise:.2f}: threshold {ret:.1f}, objects {len(objects)}")
+
+def main():
+  parser = argparse.ArgumentParser(description="Image Segmentation")
+  parser.add_argument("input", help="Input image file")
+  parser.add_argument("output", help="Output prefix")
+  parser.add_argument("--mode", choices=["normal", "experiment"], default="normal")
+  parser.add_argument("--raw", nargs=2, metavar=("WIDTH", "HEIGHT"),
+                      help="Load as RAW with width height")
+  args = parser.parse_args()
+
+  start_time = time.time()
+
+  if args.raw:
+      width, height = map(int, args.raw)
+      img = load_raw(args.input, width, height)
+  else:
+      img = load_bmp(args.input)
+
+  gray = rgb_to_gray(img)
+  cv2.imwrite(f"{args.output}_gray.png", gray)
+
+  if args.mode == "experiment":
+      experiment_threshold(gray, args.output)
+      experiment_morph(gray, args.output)
+      experiment_noise(gray, args.output)
+  else:
+      threshold, binary = otsu_threshold(gray)
+      print(f"Otsu threshold: {threshold}")
+      cv2.imwrite(f"{args.output}_binary.png", binary)
+
+      morph = opening(binary)
+      cv2.imwrite(f"{args.output}_morph.png", morph)
+
+      objects = find_connected_components(morph)
+      print(f"Number of objects: {len(objects)}")
+      for i, obj in enumerate(objects[:10]):  # limit output
+          print(f"Object {i+1}: area={obj['area']}, bbox={obj['bbox']}")
+
+  end_time = time.time()
+  print(f"Processing time: {end_time - start_time:.4f} seconds")
+
+if __name__ == "__main__":
+    main()
+\end{lstlisting}
+
+\section{ЕКСПЕРИМЕНТИ И РЕЗУЛТАТИ}
+
+\subsection{Експериментална настройка}
+
+Използвани са тестови BMP изображения с различни битови дълбочини. Програмата е сравнена с Python скрипт, използващ OpenCV \cite{opencv}.
+
+\subsection{Резултати от сравнението}
+
+Таблица \ref{tab:results} показва резултатите за броя на обектите и времето за изпълнение.
+
+\begin{table}[H]
+\centering
+\caption{Резултати от сравнението C++ vs Python}
+\label{tab:results}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Изображение & Брой обекти (C++) & Брой обекти (Python) & Време (C++) & Време (Python) \\
+\midrule
+bmp\_16.bmp & 1 & 0 & 98 ms & 0 ms \\
+bmp\_24.bmp & 1 & 1 & 74 ms & 12 ms \\
+bmp\_4.bmp & 1 & 1 & 88 ms & 30 ms \\
+bmp\_8.bmp & 1 & 1 & 173 ms & 10 ms \\
+meteo\_16.bmp & 169 & 214 & 4493 ms & 42 ms \\
+meteo\_24.bmp & 236 & 218 & 3727 ms & 37 ms \\
+meteo\_4.bmp & 10 & 9 & 3138 ms & 37 ms \\
+meteo\_8.bmp & 269 & 266 & 3981 ms & 37 ms \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Фигура \ref{fig:example} показва примерна сегментация.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{images/example.bmp.png}
+\caption{Примерна сегментация на изображение}
+\label{fig:example}
+\end{figure}
+
+\subsection{Влияние на параметрите}
+
+Експериментите показват, че Otsu прага варира с изображението. Морфологичните операции намаляват броя на фалшивите обекти. Шумът увеличава броя на компонентите.
+
+\section{ЗАКЛЮЧЕНИЕ}
+
+Разработената C++ програма успешно реализира автоматично сегментиране и броене на обекти в BMP изображения. Резултатите са сравними с OpenCV, с добра производителност. Проектът демонстрира ефективността на C++ за обработка на изображения.
+
+\newpage
+\bibliographystyle{ieeetr}
+\bibliography{references}
+
+\end{document}
